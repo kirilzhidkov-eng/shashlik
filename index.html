@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Шаурма у Артура, Калуга, ЖК Кошелев: меню, цены, сеты, шаурма, шашлык на мангале, люля-кебаб. Доставка в ЖК Кошелев. Тел. +7 920 882-78-75.">
+<title>Шаурма у Артура</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Oswald:wght@500;600&display=swap">
+<style>
+  /* Layout: one narrow column like a menu board. Name block with a flame photo and an ember glow, a sticky strip of section chips, then price rows with a dish photo beside each section title. A bottom bar keeps Call and Save within reach. */
+  :root {
+    --bg: #17120f;
+    --surface: #221b16;
+    --line: #3a2e25;
+    --fg: #f6ede3;
+    --muted: #b9a999;
+    --ember: #ff7a1a;
+    --on-ember: #1a0f06;
+    --price: #ffc233;
+    --glow: rgba(255, 122, 26, 0.30);
+    --scrim: rgba(0, 0, 0, 0.62);
+    --font-display: "Oswald", "Arial Narrow", Impact, sans-serif;
+    --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --nav-h: 56px;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #fbf4ea;
+      --surface: #fffaf2;
+      --line: #e6d6c2;
+      --fg: #25190f;
+      --muted: #6d5b49;
+      --ember: #c94a05;
+      --on-ember: #ffffff;
+      --price: #a8400a;
+      --glow: rgba(217, 86, 10, 0.16);
+      --scrim: rgba(37, 25, 15, 0.55);
+      color-scheme: light;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #fbf4ea;
+    --surface: #fffaf2;
+    --line: #e6d6c2;
+    --fg: #25190f;
+    --muted: #6d5b49;
+    --ember: #c94a05;
+    --on-ember: #ffffff;
+    --price: #a8400a;
+    --glow: rgba(217, 86, 10, 0.16);
+    --scrim: rgba(37, 25, 15, 0.55);
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    background: var(--bg);
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  /* Name block */
+  .hero {
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 2rem);
+    padding-bottom: 2rem;
+    background: radial-gradient(120% 90% at 100% 0%, var(--glow), transparent 60%), var(--bg);
+  }
+  .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .hero-text { min-width: 0; }
+  .hero-pic {
+    flex: none;
+    width: clamp(110px, 31vw, 170px);
+    height: auto;
+    border-radius: 1.1rem;
+    border: 1.5px solid var(--line);
+  }
+  .kicker {
+    margin: 0 0 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ember);
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.6rem, 12.5vw, 5rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+  .lede { margin: 1.1rem 0 0; max-width: 38ch; color: var(--muted); font-size: 1.05rem; }
+  .status { display: inline-flex; align-items: center; gap: 0.5rem; margin: 1.1rem 0 0; font-weight: 600; }
+  .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--muted); flex: none; }
+  .status.open .dot { background: #3ec96b; }
+  .status.closed .dot { background: var(--ember); }
+
+  .call { margin-top: 1.4rem; display: grid; gap: 0.7rem; }
+  .call-label { font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .call-num {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.9rem, 9vw, 2.6rem);
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    user-select: all;
+    -webkit-user-select: all;
+  }
+  .call-btns { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.9rem;
+    padding: 0 1.1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 0.7rem;
+    background: transparent;
+    color: var(--fg);
+    font: 700 0.95rem/1 var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--ember); }
+  .btn.primary { background: var(--ember); border-color: var(--ember); color: var(--on-ember); }
+  .btn.ember { border-color: var(--ember); color: var(--ember); }
+  .btn.save { width: 100%; min-height: 3.5rem; font-size: 1.05rem; gap: 0.6rem; }
+  .btn.save svg { width: 1.25rem; height: 1.25rem; flex: none; }
+  .btn:focus-visible, .chip:focus-visible, a:focus-visible { outline: 3px solid var(--price); outline-offset: 2px; }
+  .save-hint { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
+  /* Section strip */
+  .nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .nav .wrap { overflow-x: auto; scrollbar-width: none; }
+  .nav .wrap::-webkit-scrollbar { display: none; }
+  .chips { display: flex; gap: 0.5rem; padding-block: 0.6rem; width: max-content; }
+  .chip {
+    appearance: none;
+    min-height: 2.25rem;
+    padding: 0 0.95rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--fg);
+    font: 600 0.9rem/1 var(--font-body);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip:hover { border-color: var(--ember); }
+
+  /* Menu */
+  section { padding-top: 2.25rem; scroll-margin-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px)); }
+  .sec-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.6rem; }
+  .sec-head > div { min-width: 0; flex: 1; }
+  .thumb { flex: none; width: 6.25rem; height: 6.25rem; object-fit: cover; border-radius: 1rem; border: 1.5px solid var(--line); background: var(--surface); }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.85rem;
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  h2::after { content: ""; flex: 1; min-width: 1rem; height: 2px; background: var(--line); }
+  .sec-note { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.92rem; }
+  ul.rows { list-style: none; margin: 0; padding: 0; }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.5rem;
+    column-gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .row.two { grid-template-columns: minmax(0, 1fr) 4.5rem 4.5rem; }
+  .row .price { text-align: right; font-weight: 800; color: var(--price); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .row.head { padding-block: 0.4rem; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+  .row.head span { text-align: right; }
+  .row.sub { display: block; padding: 0.9rem 0 0.35rem; border-bottom: 0; color: var(--ember); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+  .row .hint { display: block; color: var(--muted); font-size: 0.85rem; }
+
+  /* Sets */
+  .sets { display: grid; gap: 1rem; margin-top: 0.75rem; }
+  .set { background: var(--surface); border: 1.5px solid var(--line); border-radius: 0.9rem; padding: 1.1rem 1.1rem 0.6rem; }
+  .set-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+  .set h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .set .who { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .set .total { font-family: var(--font-display); font-weight: 600; font-size: 2rem; color: var(--price); font-variant-numeric: tabular-nums; }
+  .set ul { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+  .set li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-top: 1px solid var(--line); }
+  .set li span:last-child { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+  .tags li { padding: 0.4rem 0.8rem; border: 1.5px solid var(--line); border-radius: 999px; font-size: 0.92rem; }
+
+  .delivery { margin-top: 2.25rem; padding: 1.1rem; border: 1.5px solid var(--ember); border-radius: 0.9rem; }
+  .delivery strong { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1.4rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .delivery p { margin: 0.3rem 0 0; color: var(--muted); }
+
+  .share-btns { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.85rem; }
+  footer { margin-top: 2.5rem; padding-top: 1.5rem; padding-bottom: 1rem; border-top: 1px solid var(--line); }
+  footer address { font-style: normal; display: grid; gap: 0.35rem; }
+  footer a { color: var(--price); font-weight: 700; }
+  .fine { margin: 1rem 0 0; color: var(--muted); font-size: 0.85rem; }
+
+  /* Welcome screen */
+  .welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.9rem;
+    background: radial-gradient(90% 60% at 50% 25%, var(--glow), transparent 70%), var(--bg);
+    padding-top: calc(2rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+    padding-left: max(24px, env(safe-area-inset-left, 0px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px));
+    opacity: 1;
+    transition: opacity 0.5s ease;
+  }
+  .welcome.out { opacity: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .welcome { transition: none; } }
+  .welcome img { width: clamp(150px, 48vw, 230px); height: auto; border-radius: 1.4rem; border: 1.5px solid var(--line); }
+  .welcome .hi { margin: 0.6rem 0 0; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ember); }
+  .welcome .w-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(2.2rem, 10vw, 3.6rem); line-height: 1; text-transform: uppercase; max-width: 12ch; text-wrap: balance; }
+  .welcome .w-sub { margin: 0; max-width: 30ch; color: var(--muted); font-size: 1.05rem; }
+  .welcome .btn { margin-top: 0.8rem; min-width: 12rem; }
+
+  /* Bottom bar */
+  .dock {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 20;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    padding-top: 0.6rem;
+    padding-bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    transform: translateY(110%);
+    visibility: hidden;
+    transition: transform 0.25s ease;
+  }
+  .dock.on { transform: none; visibility: visible; }
+  @media (prefers-reduced-motion: reduce) { .dock { transition: none; } }
+  .dock .wrap { display: flex; gap: 0.6rem; }
+  .dock .btn { flex: 1; padding: 0 0.6rem; }
+
+  /* How-to sheet */
+  .sheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; background: var(--scrim); }
+  .sheet-panel {
+    width: 100%;
+    max-width: 720px;
+    max-height: 90%;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+    padding-top: 1.25rem;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    padding-left: max(18px, env(safe-area-inset-left, 0px));
+    padding-right: max(18px, env(safe-area-inset-right, 0px));
+    display: flex;
+    flex-direction: column;
+  }
+  .sheet h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .sheet .intro { margin: 0.4rem 0 1rem; color: var(--muted); }
+  .plat { padding: 0.9rem 0; border-top: 1px solid var(--line); }
+  .plat h4 { margin: 0 0 0.4rem; font-size: 1rem; display: flex; align-items: center; gap: 0.6rem; }
+  .mine { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.2rem 0.5rem; border-radius: 999px; background: var(--ember); color: var(--on-ember); }
+  .plat ol { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.3rem; }
+  .tip { margin: 0.25rem 0 1rem; padding: 0.8rem 0.9rem; border-radius: 0.7rem; border: 1.5px dashed var(--line); color: var(--muted); font-size: 0.92rem; }
+  .sheet-btns { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .sheet-btns .btn { flex: 1; }
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div class="hero-text">
+        <p class="kicker">Калуга · ЖК Кошелев</p>
+        <h1>Шаурма<br>у Артура</h1>
+      </div>
+      <img class="hero-pic" src="img/flame.jpg" alt="Шашлык на огне" width="232" height="212">
+    </div>
+    <p class="lede">Шаурма, шашлык на мангале и люля-кебаб. Доставка в ЖК Кошелев бесплатно от 1500 ₽.</p>
+    <p class="status" id="status"><span class="dot"></span><span id="status-text">Каждый день с 10:00 до 21:00</span></p>
+    <div class="call">
+      <span class="call-label">Заказ по телефону</span>
+      <span class="call-num" id="phone">+7 920 882-78-75</span>
+      <button class="btn primary save" id="save-hero" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+        Сохранить меню на экран
+      </button>
+      <p class="save-hint">Меню будет открываться одним нажатием, как приложение.</p>
+      <div class="call-btns">
+        <a class="btn ember" href="tel:+79208827875">Позвонить</a>
+        <button class="btn" id="copy-phone" type="button">Скопировать номер</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Разделы меню">
+  <div class="wrap">
+    <div class="chips">
+      <button class="chip" type="button" data-target="shaurma">Шаурма</button>
+      <button class="chip" type="button" data-target="pita">Пита</button>
+      <button class="chip" type="button" data-target="hotdog">Хот-дог</button>
+      <button class="chip" type="button" data-target="mangal">Мангал</button>
+      <button class="chip" type="button" data-target="lyulya">Люля-кебаб</button>
+      <button class="chip" type="button" data-target="karski">По-карски</button>
+      <button class="chip" type="button" data-target="ugli">На углях</button>
+      <button class="chip" type="button" data-target="sets">Сеты</button>
+      <button class="chip" type="button" data-target="fry">Фритюр</button>
+      <button class="chip" type="button" data-target="salad">Салат</button>
+      <button class="chip" type="button" data-target="drinks">Напитки</button>
+      <button class="chip" type="button" data-target="extras">Соусы и добавки</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+
+    <section id="shaurma">
+      <div class="sec-head">
+        <img class="thumb" src="img/shaurma.jpg" alt="Шаурма" width="155" height="198">
+        <div><h2>Шаурма</h2></div>
+      </div>
+      <ul class="rows">
+        <li class="row two head"><span></span><span>Средняя</span><span>Большая</span></li>
+        <li class="row two"><span class="name">Курица</span><span class="price">270 ₽</span><span class="price">370 ₽</span></li>
+        <li class="row two"><span class="name">Свинина</span><span class="price">280 ₽</span><span class="price">380 ₽</span></li>
+        <li class="row two"><span class="name">Баранина</span><span class="price">360 ₽</span><span class="price">460 ₽</span></li>
+        <li class="row two"><span class="name">Фирменная</span><span class="price">330 ₽</span><span class="price">430 ₽</span></li>
+        <li class="row two"><span class="name">Креветки</span><span class="price">380 ₽</span><span class="price">490 ₽</span></li>
+        <li class="row sub">В булке</li>
+        <li class="row"><span class="name">Курица</span><span class="price">290 ₽</span></li>
+        <li class="row"><span class="name">Свинина</span><span class="price">300 ₽</span></li>
+        <li class="row"><span class="name">Баранина</span><span class="price">380 ₽</span></li>
+      </ul>
+    </section>
+
+    <section id="pita">
+      <div class="sec-head">
+        <img class="thumb" src="img/pita.jpg" alt="Пита с мясом" width="194" height="144">
+        <div><h2>Пита (гирос)</h2></div>
+      </div>
+      <ul class="rows">
+        <li class="row"><span class="name">Курица</span><span class="price">290 ₽</span></li>
+        <li class="row"><span class="name">Свинина</span><span class="price">310 ₽</span></li>
+        <li class="row"><span class="name">Баранина</span><span class="price">380 ₽</span></li>
+      </ul>
+    </section>
+
+    <section id="hotdog">
+      <div class="sec-head">
+        <img class="thumb" src="img/hotdog.jpg" alt="Хот-дог" width="232" height="117">
+        <div><h2>Хот-дог</h2></div>
+      </div>
+      <ul class="rows">
+        <li class="row"><span class="name">Датский</span><span class="price">220 ₽</span></li>
+        <li class="row"><span class="name">В лаваше</span><span class="price">250 ₽</span></li>
+      </ul>
+    </section>
+
+    <section id="mangal">
+      <div class="sec-head">
+        <img class="thumb" style="object-position:50% 30%" src="img/skewers.jpg" alt="Шашлык на мангале" width="202" height="350">
+        <div><h2>Мангал</h2><p class="sec-note">Порция 250 г</p></div>
+      </div>
+      <ul class="rows">
+        <li class="row sub">Свинина</li>
+        <li class="row"><span class="name">Шея</span><span class="price">550 ₽</span></li>
+        <li class="row"><span class="name">Рёбра</span><span class="price">490 ₽</span></li>
+        <li class="row sub">Курица</li>
+        <li class="row"><span class="name">Грудка</span><span class="price">450 ₽</span></li>
+        <li class="row"><span class="name">Крылья</span><span class="price">420 ₽</span></li>
+        <li class="row sub">Баранина</li>
+        <li class="row"><span class="name">Мякоть</span><span class="price">850 ₽</span></li>
+        <li class="row"><span class="name">Корейка</span><span class="price">850 ₽</span></li>
+        <li class="row sub">Рыба</li>
+        <li class="row"><span class="name">Дорадо</span><span class="price">900 ₽</span></li>
+      </ul>
+    </section>
+
+    <section id="lyulya">
+      <div class="sec-head">
+        <img class="thumb" src="img/lyulya.jpg" alt="Люля-кебаб" width="188" height="126">
+        <div><h2>Люля-кебаб</h2></div>
+      </div>
+      <ul class="rows">
+        <li class="row"><span class="name">Курица</span><span class="price">290 ₽</span></li>
+        <li class="row"><span class="name">Говядина</span><span class="price">320 ₽</span></li>
+        <li class="row"><span class="name">Баранина</span><span class="price">360 ₽</span></li>
+      </ul>
+    </section>
+
+    <section id="karski">
+      <div class="sec-head">
+        <img class="thumb" src="img/karski.jpg" alt="Мясо по-карски" width="190" height="130">
+        <div><h2>По-карски</h2></div>
+      </div>
+      <ul class="rows">
+        <li class="row"><span class="name">Курица</span><span class="price">270 ₽</span></li>
+        <li class="row"><span class="name">Свинина</span><span class="price">280 ₽</span></li>
+        <li class="row"><span class="name">Баранина</span><span class="price">360 ₽</span></li>
+      </ul>
+    </section>
+
+    <section id="ugli">
+      <div class="sec-head">
+        <img class="thumb" src="img/veg.jpg" alt="Овощи и грибы на углях" width="206" height="156">
+        <div><h2>На углях</h2></div>
+      </div>
+      <ul class="rows">
+        <li class="row"><span class="name">Овощи гриль</span><span class="price">350 ₽</span></li>
+        <li class="row"><span class="name">Картофель</span><span class="price">250 ₽</span></li>
+        <li class="row"><span class="name">Шампиньоны</span><span class="price">250 ₽</span></li>
+      </ul>
+    </section>
+
+    <section id="sets">
+      <div class="sec-head">
+        <div><h2>Сеты</h2><p class="sec-note">Для компании: всё сразу, одним заказом.</p></div>
+      </div>
+      <div class="sets">
+        <article class="set">
+          <div class="set-top">
+            <div>
+              <h3>Сет «У Артура»</h3>
+              <p class="who">На 3–4 человека</p>
+            </div>
+            <span class="total">3500 ₽</span>
+          </div>
+          <ul>
+            <li><span>Люля с курицей</span><span>2 шт</span></li>
+            <li><span>Люля с говядиной</span><span>1 шт</span></li>
+            <li><span>Свиная шея</span><span>500 г</span></li>
+            <li><span>Куриная грудка</span><span>500 г</span></li>
+            <li><span>Картошка на углях</span><span>100 г</span></li>
+            <li><span>Грибы на углях</span><span>100 г</span></li>
+            <li><span>Кукуруза на углях</span><span>1 шт</span></li>
+            <li><span>Соус белый</span><span>2 шт</span></li>
+            <li><span>Соус красный</span><span>2 шт</span></li>
+          </ul>
+        </article>
+        <article class="set">
+          <div class="set-top">
+            <div>
+              <h3>Сет «Порт Артур»</h3>
+              <p class="who">На 5–6 человек</p>
+            </div>
+            <span class="total">4700 ₽</span>
+          </div>
+          <ul>
+            <li><span>Люля с курицей</span><span>2 шт</span></li>
+            <li><span>Люля с говядиной</span><span>2 шт</span></li>
+            <li><span>Свиная шея</span><span>750 г</span></li>
+            <li><span>Куриная грудка</span><span>750 г</span></li>
+            <li><span>Картошка на углях</span><span>200 г</span></li>
+            <li><span>Грибы на углях</span><span>200 г</span></li>
+            <li><span>Кукуруза на углях</span><span>2 шт</span></li>
+            <li><span>Соус белый</span><span>2 шт</span></li>
+            <li><span>Соус красный</span><span>2 шт</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="fry">
+      <div class="sec-head">
+        <img class="thumb" src="img/fry.jpg" alt="Наггетсы, луковые кольца и картофель фри" width="286" height="200">
+        <div><h2>Фритюр</h2></div>
+      </div>
+      <ul class="rows">
+        <li class="row"><span class="name">Наггетсы</span><span class="price">150 ₽</span></li>
+        <li class="row"><span class="name">Кольца кальмара</span><span class="price">250 ₽</span></li>
+        <li class="row"><span class="name">Луковые кольца</span><span class="price">250 ₽</span></li>
+        <li class="row"><span class="name">Картофель фри</span><span class="price">150 ₽</span></li>
+        <li class="row"><span class="name">По-деревенски</span><span class="price">150 ₽</span></li>
+        <li class="row"><span class="name">Сырные палочки</span><span class="price">250 ₽</span></li>
+        <li class="row"><span class="name">Креветки темпура</span><span class="price">300 ₽</span></li>
+      </ul>
+    </section>
+
+    <section id="salad">
+      <div class="sec-head">
+        <img class="thumb" src="img/salad.jpg" alt="Летний салат" width="211" height="144">
+        <div><h2>Салат</h2></div>
+      </div>
+      <ul class="rows">
+        <li class="row"><span class="name">Летний</span><span class="price">350 ₽</span></li>
+      </ul>
+    </section>
+
+    <section id="drinks">
+      <div class="sec-head">
+        <img class="thumb" src="img/coffee.jpg" alt="Чашка капучино" width="187" height="164">
+        <div><h2>Напитки</h2></div>
+      </div>
+      <ul class="rows">
+        <li class="row"><span class="name">Американо</span><span class="price">100 ₽</span></li>
+        <li class="row"><span class="name">Эспрессо</span><span class="price">80 ₽</span></li>
+        <li class="row"><span class="name">Латте</span><span class="price">150 ₽</span></li>
+        <li class="row"><span class="name">Капучино</span><span class="price">150 ₽</span></li>
+        <li class="row"><span class="name">Чай <span class="hint">чёрный или зелёный</span></span><span class="price">100 ₽</span></li>
+      </ul>
+    </section>
+
+    <section id="extras">
+      <div class="sec-head">
+        <div><h2>Соусы и добавки</h2></div>
+      </div>
+      <ul class="rows">
+        <li class="row"><span class="name">Соус на выбор <span class="hint">белый, барбекю, томатный, сырный</span></span><span class="price">50 ₽</span></li>
+      </ul>
+      <p class="sec-note" style="margin-top:1rem">Добавки к шаурме и питам:</p>
+      <ul class="tags">
+        <li>Халапеньо</li>
+        <li>Сыр</li>
+        <li>Острый соус</li>
+        <li>Маринованный лук</li>
+        <li>Лаваш</li>
+        <li>Фри</li>
+      </ul>
+    </section>
+
+    <div class="delivery">
+      <strong>Доставка в ЖК Кошелев</strong>
+      <p>Бесплатно при заказе от 1500 ₽. Заказ принимаем по телефону +7 920 882-78-75.</p>
+    </div>
+
+    <section id="share">
+      <div class="sec-head">
+        <div><h2>Отправить меню</h2><p class="sec-note">Перешлите ссылку себе или друзьям, и меню останется в переписке.</p></div>
+      </div>
+      <div class="share-btns">
+        <a class="btn" id="share-vk" href="https://vk.com/share.php" target="_blank" rel="noopener">ВКонтакте</a>
+        <a class="btn" id="share-wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn" id="share-tg" href="https://t.me/share/url" target="_blank" rel="noopener">Telegram</a>
+        <button class="btn" id="copy-link" type="button">Скопировать ссылку</button>
+        <button class="btn ember" id="save-share" type="button">Сохранить на экран</button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <address>
+      <strong>Шаурма у Артура</strong>
+      <span>Калуга, ЖК Кошелев, ул. Бориса Литвинчука, 4</span>
+      <span>Каждый день с 10:00 до 21:00</span>
+      <span>Телефон: +7 920 882-78-75</span>
+      <a id="map-link" href="https://yandex.ru/maps/" target="_blank" rel="noopener">Открыть на карте</a>
+    </address>
+    <p class="fine">Цены указаны в рублях.</p>
+  </div>
+</footer>
+
+<div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-label="Приветствие">
+  <img src="img/flame.jpg" alt="" width="232" height="212">
+  <p class="hi">Добро пожаловать</p>
+  <p class="w-title">в «Шаурму у Артура»</p>
+  <p class="w-sub">Горячая шаурма и шашлык на мангале. Калуга, ЖК Кошелев.</p>
+  <button class="btn primary" id="welcome-go" type="button">Смотреть меню</button>
+</div>
+
+<div class="dock" id="dock">
+  <div class="wrap">
+    <a class="btn ember" href="tel:+79208827875">Позвонить</a>
+    <button class="btn primary" id="save-dock" type="button">Сохранить на экран</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet-panel" id="sheet-panel">
+    <h3 id="sheet-title">Сохранить меню на экран</h3>
+    <p class="intro">На главном экране появится значок, и меню будет открываться одним нажатием.</p>
+    <div id="plats" style="display:flex;flex-direction:column">
+      <div class="plat" id="plat-ios">
+        <h4>iPhone <span class="mine" hidden>ваш телефон</span></h4>
+        <ol>
+          <li>Откройте эту страницу в Safari.</li>
+          <li>Нажмите «Поделиться» (квадрат со стрелкой вверх) внизу экрана.</li>
+          <li>Выберите «На экран “Домой”» и нажмите «Добавить».</li>
+        </ol>
+      </div>
+      <div class="plat" id="plat-android">
+        <h4>Android <span class="mine" hidden>ваш телефон</span></h4>
+        <ol>
+          <li>Откройте эту страницу в Chrome.</li>
+          <li>Нажмите меню с тремя точками справа вверху.</li>
+          <li>Выберите «Добавить на главный экран» и подтвердите.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="tip">Открыли ссылку из ВКонтакте, WhatsApp или Telegram? Сначала откройте её в браузере: нажмите три точки и выберите «Открыть в браузере».</p>
+    <div class="sheet-btns">
+      <button class="btn" id="sheet-copy" type="button">Скопировать ссылку</button>
+      <button class="btn primary" id="sheet-close" type="button">Понятно</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var phoneText = "+7 920 882-78-75";
+
+  // Section chips scroll to their section.
+  var chips = document.querySelectorAll(".chip");
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].addEventListener("click", function () {
+      var el = document.getElementById(this.getAttribute("data-target"));
+      if (el) el.scrollIntoView({ block: "start" });
+    });
+  }
+
+  // Open or closed now, by Kaluga time (Moscow time zone).
+  try {
+    var parts = new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+    var h = 0, m = 0;
+    for (var p = 0; p < parts.length; p++) {
+      if (parts[p].type === "hour") h = parseInt(parts[p].value, 10) % 24;
+      if (parts[p].type === "minute") m = parseInt(parts[p].value, 10);
+    }
+    var mins = h * 60 + m;
+    var box = document.getElementById("status");
+    var txt = document.getElementById("status-text");
+    if (mins >= 600 && mins < 1260) {
+      box.className = "status open";
+      txt.textContent = "Открыто до 21:00";
+    } else {
+      box.className = "status closed";
+      txt.textContent = "Сейчас закрыто, откроемся в 10:00";
+    }
+  } catch (e) {}
+
+  // Copy with a selection fallback when the clipboard is refused.
+  function selectNode(node) {
+    try {
+      var r = document.createRange();
+      r.selectNodeContents(node);
+      var s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+    } catch (e) {}
+  }
+  function flash(btn, text) {
+    var old = btn.getAttribute("data-label") || btn.textContent;
+    btn.setAttribute("data-label", old);
+    btn.textContent = text;
+    setTimeout(function () { btn.textContent = old; }, 2200);
+  }
+  document.getElementById("copy-phone").addEventListener("click", function () {
+    var btn = this;
+    var done = function () { flash(btn, "Номер скопирован"); };
+    var fail = function () { selectNode(document.getElementById("phone")); flash(btn, "Номер выделен, скопируйте его"); };
+    try { navigator.clipboard.writeText(phoneText).then(done, fail); } catch (e) { fail(); }
+  });
+
+  // Share links use this page's own address.
+  var url = "";
+  try { url = window.location.href.split("#")[0]; } catch (e) {}
+  var shareText = "Меню «Шаурма у Артура», Калуга";
+  if (url) {
+    document.getElementById("share-vk").href = "https://vk.com/share.php?url=" + encodeURIComponent(url) + "&title=" + encodeURIComponent(shareText);
+    document.getElementById("share-wa").href = "https://wa.me/?text=" + encodeURIComponent(shareText + " " + url);
+    document.getElementById("share-tg").href = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(shareText);
+  }
+  function copyLinkTo(btn) {
+    var done = function () { flash(btn, "Ссылка скопирована"); };
+    var fail = function () { flash(btn, "Не удалось скопировать"); };
+    try { navigator.clipboard.writeText(url).then(done, fail); } catch (e) { fail(); }
+  }
+  document.getElementById("copy-link").addEventListener("click", function () { copyLinkTo(this); });
+  document.getElementById("sheet-copy").addEventListener("click", function () { copyLinkTo(this); });
+
+  document.getElementById("map-link").href = "https://yandex.ru/maps/?text=" + encodeURIComponent("Калуга, улица Бориса Литвинчука, 4");
+
+  // How to save the menu on the phone screen.
+  var sheet = document.getElementById("sheet");
+  var closeBtn = document.getElementById("sheet-close");
+  var opener = null;
+  var ua = "";
+  try { ua = navigator.userAgent || ""; } catch (e) {}
+  var isIOS = /iPhone|iPad|iPod/.test(ua);
+  var isAndroid = /Android/.test(ua);
+  var ios = document.getElementById("plat-ios");
+  var android = document.getElementById("plat-android");
+  if (isAndroid) {
+    android.style.order = "0";
+    ios.style.order = "1";
+    android.querySelector(".mine").hidden = false;
+  } else if (isIOS) {
+    ios.querySelector(".mine").hidden = false;
+  }
+  function openSheet(btn) {
+    opener = btn;
+    sheet.hidden = false;
+    closeBtn.focus();
+  }
+  function closeSheet() {
+    sheet.hidden = true;
+    if (opener) { try { opener.focus(); } catch (e) {} }
+  }
+  var openers = ["save-hero", "save-dock", "save-share"];
+  for (var k = 0; k < openers.length; k++) {
+    document.getElementById(openers[k]).addEventListener("click", function () { openSheet(this); });
+  }
+  closeBtn.addEventListener("click", closeSheet);
+  sheet.addEventListener("click", function (ev) { if (ev.target === sheet) closeSheet(); });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !sheet.hidden) closeSheet(); });
+
+  // The bottom bar appears once the main Save button has scrolled out of view.
+  var dock = document.getElementById("dock");
+  var heroBtn = document.getElementById("save-hero");
+  function updateDock() {
+    try {
+      var r = heroBtn.getBoundingClientRect();
+      if (r.bottom < 0) dock.classList.add("on"); else dock.classList.remove("on");
+    } catch (e) { dock.classList.add("on"); }
+  }
+  window.addEventListener("scroll", updateDock, { passive: true });
+  window.addEventListener("resize", updateDock);
+  updateDock();
+
+  // Welcome screen: once per visit, closes on tap or by itself.
+  var welcome = document.getElementById("welcome");
+  var seen = false;
+  try { seen = sessionStorage.getItem("welcomed") === "1"; } catch (e) {}
+  if (!seen) {
+    welcome.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    var goBtn = document.getElementById("welcome-go");
+    try { goBtn.focus(); } catch (e) {}
+    var closed = false;
+    var closeWelcome = function () {
+      if (closed) return;
+      closed = true;
+      try { sessionStorage.setItem("welcomed", "1"); } catch (e) {}
+      welcome.classList.add("out");
+      document.documentElement.style.overflow = "";
+      setTimeout(function () { welcome.hidden = true; }, 520);
+    };
+    goBtn.addEventListener("click", closeWelcome);
+    welcome.addEventListener("click", closeWelcome);
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeWelcome(); });
+    setTimeout(closeWelcome, 6000);
+  }
+})();
+</script>
+
+</body>
+</html>
